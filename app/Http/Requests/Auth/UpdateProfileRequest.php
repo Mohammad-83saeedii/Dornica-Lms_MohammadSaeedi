@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Http\Requests\Auth;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateProfileRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        $userId = $this->user()->id;
+
+        return [
+            'first_name' => ['required', 'string', 'max:100'],
+            'last_name'  => ['required', 'string', 'max:100'],
+            'mobile'     => [
+                'required',
+                'string',
+                'size:11',
+                'regex:/^09[0-9]{9}$/',
+                Rule::unique('users', 'mobile')->ignore($userId),
+            ],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'first_name.required' => 'نام را وارد کنید.',
+            'last_name.required'  => 'نام خانوادگی را وارد کنید.',
+            'mobile.required'     => 'شماره موبایل را وارد کنید.',
+            'mobile.size'         => 'شماره موبایل باید ۱۱ رقم باشد.',
+            'mobile.regex'        => 'شماره موبایل باید با ۰۹ شروع شود.',
+            'mobile.unique'       => 'این شماره موبایل قبلاً ثبت شده است.',
+            'password.min'        => 'رمز عبور باید حداقل ۸ کاراکتر باشد.',
+            'password.confirmed'  => 'تکرار رمز عبور مطابقت ندارد.',
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'first_name' => 'نام',
+            'last_name'  => 'نام خانوادگی',
+            'mobile'     => 'شماره موبایل',
+            'password'   => 'رمز عبور',
+        ];
+    }
+}

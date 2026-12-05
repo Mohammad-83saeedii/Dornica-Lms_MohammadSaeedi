@@ -1,0 +1,108 @@
+<?php
+// app/Http/Controllers/Auth/AuthController.php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Enums\RoleName;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Auth\RegisterRequest;
+use App\Models\Role;
+use App\Models\User;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+
+class AuthController extends Controller
+{
+    public function showRegister()
+    {
+        return view('auth.register');
+    }
+
+    public function register(RegisterRequest $request)
+    {
+        try {
+            $data = $request->validated();
+
+            $studentRole = Role::where('name', RoleName::STUDENT->value)->firstOrFail();
+
+            $user = User::create([
+                'role_id'    => $studentRole->id,
+                'first_name' => $data['first_name'],
+                'last_name'  => $data['last_name'],
+                'email'      => $data['email'],
+                'mobile'     => $data['mobile'],
+                'password'   => Hash::make($data['password']),
+            ]);
+
+            Auth::login($user);
+
+            return redirect()
+                ->route('home')
+                ->with('success', 'ثبت‌نام با موفقیت انجام شد. خوش آمدید!');
+
+        } catch (Exception $exception) {
+            Log::error('Register error: ' . $exception->getMessage(), [
+                'email' => $request->email,
+            ]);
+
+            return back()
+                ->withErrors('خطایی هنگام ثبت‌نام رخ داد!')
+                ->withInput();
+        }
+    }
+
+    public function showLogin()
+    {
+        return view('auth.login');
+    }
+
+    public function login(LoginRequest $request)
+    {
+        try {
+            if (! Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+                return back()
+                    ->withInput($request->only('email'))
+                    ->withErrors(['email' => 'ایمیل یا رمز عبور اشتباه است.']);
+            }
+
+            $request->session()->regenerate();
+
+            if (auth()->user()->isAdminOrSuperAdmin()) {
+                return redirect()->route('admin.dashboard')->with('success', 'خوش آمدید مدیر گرامی!');
+            }
+
+            if (auth()->user()->isMentor()) {
+                return redirect()->route('mentor.dashboard')->with('success', 'خوش آمدید مدرس گرامی!');
+            }
+
+            return redirect()->intended(route('home'))->with('success', 'با موفقیت وارد شدید.');
+        } catch (Exception $exception) {
+            Log::error('Login error: ' . $exception->getMessage(), [
+                'email' => $request->email,
+            ]);
+
+            return back()
+                ->withErrors('خطایی هنگام ورود رخ داد!')
+                ->withInput();
+        }
+    }
+
+    public function logout(Request $request)
+    {
+        try {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('home')->with('success', 'با موفقیت خارج شدید.');
+        } catch (Exception $exception) {
+            Log::error('Logout error: ' . $exception->getMessage());
+
+            return redirect()->route('home');
+        }
+    }
+}
