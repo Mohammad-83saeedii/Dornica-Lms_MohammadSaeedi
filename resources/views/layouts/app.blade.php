@@ -51,9 +51,7 @@
                     <a href="{{ route('admin.dashboard') }}" class="text-gray-700 hover:text-indigo-600 transition">پنل مدیریت</a>
                 @endif
 
-                @if(auth()->user()->isMentor())
-                    <a href="{{ route('mentor.dashboard') }}" class="text-gray-700 hover:text-indigo-600 transition">پنل مدرس</a>
-                @endif
+
             @endauth
         </nav>
 

@@ -57,7 +57,10 @@
                         @if($isEnrolled)
                             <a href="{{ route('courses.session', [$course->slug, $session->id]) }}" class="text-indigo-600 text-sm">تماشا</a>
                         @elseif($session->is_free_preview)
-                            <span class="text-gray-500 text-sm">پیش‌نمایش رایگان</span>
+                            <a href="{{ route('courses.session', [$course->slug, $session->id]) }}"
+                               class="text-green-600 text-sm hover:text-green-700">
+                                تماشای پیش‌نمایش
+                            </a>
                         @else
                             <span class="text-gray-400 text-sm">قفل</span>
                         @endif

@@ -27,15 +27,16 @@ class AuthController extends Controller
         try {
             $data = $request->validated();
 
-            $studentRole = Role::where('name', RoleName::STUDENT->value)->firstOrFail();
+            $userRole = Role::where('name', RoleName::USER->value)->firstOrFail();
 
             $user = User::create([
-                'role_id'    => $studentRole->id,
+                'role_id' => $userRole->id,
                 'first_name' => $data['first_name'],
                 'last_name'  => $data['last_name'],
                 'email'      => $data['email'],
                 'mobile'     => $data['mobile'],
                 'password'   => Hash::make($data['password']),
+                'is_teacher' => false,
             ]);
 
             Auth::login($user);
@@ -60,26 +61,41 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+
     public function login(LoginRequest $request)
     {
         try {
-            if (! Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+            if (!Auth::attempt(
+                $request->only('email', 'password'),
+                $request->boolean('remember')
+            )) {
                 return back()
                     ->withInput($request->only('email'))
-                    ->withErrors(['email' => 'ایمیل یا رمز عبور اشتباه است.']);
+                    ->withErrors([
+                        'email' => 'ایمیل یا رمز عبور اشتباه است.',
+                    ]);
             }
 
             $request->session()->regenerate();
 
-            if (auth()->user()->isAdminOrSuperAdmin()) {
-                return redirect()->route('admin.dashboard')->with('success', 'خوش آمدید مدیر گرامی!');
+            $user = Auth::user();
+
+            if ($user->isAdminOrSuperAdmin()) {
+                return redirect()
+                    ->route('admin.dashboard')
+                    ->with('success', 'خوش آمدید مدیر گرامی!');
             }
 
-            if (auth()->user()->isMentor()) {
-                return redirect()->route('mentor.dashboard')->with('success', 'خوش آمدید مدرس گرامی!');
+            if ($user->isTeacher()) {
+                return redirect()
+                    ->route('home')
+                    ->with('success', 'خوش آمدید مدرس گرامی!');
             }
 
-            return redirect()->intended(route('home'))->with('success', 'با موفقیت وارد شدید.');
+            return redirect()
+                ->intended(route('home'))
+                ->with('success', 'با موفقیت وارد شدید.');
+
         } catch (Exception $exception) {
             Log::error('Login error: ' . $exception->getMessage(), [
                 'email' => $request->email,
@@ -90,6 +106,7 @@ class AuthController extends Controller
                 ->withInput();
         }
     }
+
 
     public function logout(Request $request)
     {

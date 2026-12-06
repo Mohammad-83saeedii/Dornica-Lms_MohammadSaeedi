@@ -11,13 +11,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class EnrollmentController extends Controller
 {
     /**
      * ثبت‌نام در دوره
      */
-
     public function store(Request $request, Course $course)
     {
         try {
@@ -104,36 +104,37 @@ class EnrollmentController extends Controller
     /**
      * نمایش جلسه دوره
      */
-
     public function showSession(Course $course, $sessionId)
     {
         try {
-            // جلوگیری از مشاهده جلسات دوره منتشرنشده
-            if ($course->status !== CourseStatus::PUBLISHED) {
-                return redirect()
-                    ->route('courses.index')
-                    ->with('error', 'این دوره منتشر نشده است.');
-            }
-
             // جلسه باید متعلق به همین دوره باشد
             $session = $course->sessions()->findOrFail($sessionId);
 
-            // جلسات رایگان برای همه قابل مشاهده هستند
+            // بررسی ثبت‌نام کاربر
+            $isEnrolled = Auth::check()
+                && Enrollment::where('user_id', Auth::id())
+                    ->where('course_id', $course->id)
+                    ->exists();
+
+            // دوره پیش‌نویس فقط برای کاربران ثبت‌نام‌شده قابل مشاهده است
+            if (
+                $course->status !== CourseStatus::PUBLISHED
+                && ! $isEnrolled
+            ) {
+                abort(404);
+            }
+
+            // جلسه پیش‌نمایش برای همه قابل مشاهده است
             if ($session->is_free_preview) {
                 return view('courses.session', compact('course', 'session'));
             }
 
-            // جلسات غیررایگان فقط برای کاربران واردشده
+            // جلسات اصلی فقط برای کاربران ثبت‌نام‌شده
             if (! Auth::check()) {
                 return redirect()
                     ->route('login')
                     ->with('error', 'برای مشاهده این جلسه ابتدا وارد حساب کاربری خود شوید.');
             }
-
-            // بررسی ثبت‌نام کاربر در دوره
-            $isEnrolled = Enrollment::where('user_id', Auth::id())
-                ->where('course_id', $course->id)
-                ->exists();
 
             if (! $isEnrolled) {
                 return redirect()
@@ -143,6 +144,9 @@ class EnrollmentController extends Controller
 
             return view('courses.session', compact('course', 'session'));
 
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
+
         } catch (Exception $exception) {
             Log::error('Show session error: ' . $exception->getMessage(), [
                 'user_id' => Auth::id(),
@@ -151,9 +155,8 @@ class EnrollmentController extends Controller
             ]);
 
             return redirect()
-                ->route('courses.show', $course->slug)
+                ->route('courses.index')
                 ->with('error', 'جلسه موردنظر پیدا نشد یا خطایی در بارگذاری آن رخ داد.');
         }
     }
-
 }

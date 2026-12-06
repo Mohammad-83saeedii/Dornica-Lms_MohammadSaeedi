@@ -42,7 +42,8 @@ class User extends Authenticatable
     protected $table = 'users';
 
     protected $casts = [
-        'role_id' => 'int'
+        'role_id' => 'int',
+        'is_teacher' => 'boolean',
     ];
 
     protected $hidden = [
@@ -57,7 +58,8 @@ class User extends Authenticatable
         'email',
         'mobile',
         'password',
-        'remember_token'
+        'remember_token',
+        'is_teacher',
     ];
 
     public function role()
@@ -97,14 +99,9 @@ class User extends Authenticatable
         return $this->isSuperAdmin() || $this->isAdmin();
     }
 
-    public function isMentor(): bool
+    public function isTeacher(): bool
     {
-        return $this->role?->name === RoleName::MENTOR->value;
-    }
-
-    public function isStudent(): bool
-    {
-        return $this->role?->name === RoleName::STUDENT->value;
+        return (bool) $this->is_teacher;
     }
     // دوره‌هایی که کاربر در آن‌ها ثبت‌نام کرده است
     public function enrolledCourses()

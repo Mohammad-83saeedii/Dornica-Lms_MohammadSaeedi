@@ -7,6 +7,7 @@ use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 
 // ---------- عمومی ----------
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -75,26 +76,45 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [OrderController::class, 'index'])
             ->name('index');
     });
-
+// داشبورد مدیر کل؛ فقط مخصوص super_admin
+    Route::middleware('role:super_admin')
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function () {
+            Route::get('/', fn () => view('admin.dashboard'))
+                ->name('dashboard');
+        });
     // ---------- پنل مدیریت ----------
     Route::middleware('role:super_admin,admin')
         ->prefix('admin')
         ->name('admin.')
         ->group(function () {
 
-            Route::get('/', fn () => view('admin.dashboard'))
-                ->name('dashboard');
 
+
+            // ---------- مدیریت دوره‌ها ----------
+            Route::prefix('courses')->name('courses.')->group(function () {
+
+                Route::get('/', [AdminCourseController::class, 'index'])
+                    ->name('index');
+
+                Route::get('/create', [AdminCourseController::class, 'create'])
+                    ->name('create');
+
+                Route::post('/', [AdminCourseController::class, 'store'])
+                    ->name('store');
+
+                Route::get('/{course}/edit', [AdminCourseController::class, 'edit'])
+                    ->name('edit');
+
+                Route::put('/{course}', [AdminCourseController::class, 'update'])
+                    ->name('update');
+
+                Route::delete('/{course}', [AdminCourseController::class, 'destroy'])
+                    ->name('destroy');
+            });
             // به‌زودی: CRUD دسته‌بندی‌ها، دوره‌ها، جلسات، کاربران و سفارش‌ها
         });
 
-    // ---------- پنل مدرس ----------
-    Route::middleware('role:super_admin,admin,mentor')
-        ->prefix('mentor')
-        ->name('mentor.')
-        ->group(function () {
 
-            Route::get('/', fn () => view('mentor.dashboard'))
-                ->name('dashboard');
-        });
 });

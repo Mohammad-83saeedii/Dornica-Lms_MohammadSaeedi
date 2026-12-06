@@ -17,7 +17,10 @@ class CourseController extends Controller
         try {
             $query = Course::published()->with('category');
 
-            if ($search = $request->input('q')) {
+            $search = $request->input('q');
+
+
+            if ($search) {
                 $query->where('title', 'like', "%{$search}%");
             }
 
@@ -50,7 +53,18 @@ class CourseController extends Controller
     public function show(Course $course)
     {
         try {
-            abort_unless($course->status === CourseStatus::PUBLISHED, 404);
+            $isEnrolled = auth()->check()
+                && $course->enrollments()
+                    ->where('user_id', auth()->id())
+                    ->exists();
+
+            // دوره منتشرنشده فقط برای کاربران ثبت‌نام‌شده قابل مشاهده است
+            if (
+                $course->status !== CourseStatus::PUBLISHED
+                && ! $isEnrolled
+            ) {
+                abort(404);
+            }
 
             $course->load([
                 'category',
@@ -58,10 +72,11 @@ class CourseController extends Controller
                 'sessions' => fn ($q) => $q->orderBy('session_order'),
             ]);
 
-            $isEnrolled = auth()->check()
-                && $course->enrollments()->where('user_id', auth()->id())->exists();
-
             return view('courses.show', compact('course', 'isEnrolled'));
+
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
+            throw $exception;
+
         } catch (Exception $exception) {
             Log::error('Course show error: ' . $exception->getMessage(), [
                 'course_id' => $course->id ?? null,

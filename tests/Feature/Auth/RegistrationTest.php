@@ -1,12 +1,13 @@
 <?php
+
 /**
  * تست موفقیت فرایند ثبت‌نام کاربر در Dornica LMS
  */
+
 namespace Tests\Feature\Auth;
 
-use App\Models\Role;
-
 use App\Enums\RoleName;
+use App\Models\Role;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,8 +18,8 @@ class RegistrationTest extends TestCase
     public function test_user_can_register_successfully(): void
     {
         Role::create([
-            'name' => RoleName::STUDENT->value,
-            'display_name' => 'دانشجو',
+            'name' => RoleName::USER->value,
+            'display_name' => 'کاربر',
         ]);
 
         $response = $this->post('/register', [

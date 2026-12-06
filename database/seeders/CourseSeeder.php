@@ -11,10 +11,10 @@ class CourseSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::where('email', 'admin@dornica.test')->first();
-        $programming = Category::where('slug', 'programming')->first();
-
-        $mentor = User::where('email', 'mentor@dornica.test')->firstOrFail();
+        $programming = Category::where('slug', 'programming')->firstOrFail();
+        $mentor = User::where('email', 'mentor@dornica.test')
+            ->where('is_teacher', true)
+            ->firstOrFail();
 
         Course::firstOrCreate(
             ['slug' => 'laravel-mastery'],
