@@ -15,7 +15,7 @@ class CourseController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = Course::published()->with('category');
+            $query = Course::published()->with('category')->withCount('enrollments');
 
             $search = $request->input('q');
 
@@ -30,8 +30,7 @@ class CourseController extends Controller
 
             $sort = $request->input('sort', 'latest');
             match ($sort) {
-                'popular' => $query->withCount('enrollments')->orderByDesc('enrollments_count'),
-                default   => $query->latest(),
+                'popular' => $query->orderByDesc('enrollments_count')->orderByDesc('id'),                default   => $query->latest(),
             };
 
             $courses    = $query->paginate(9)->withQueryString();
@@ -58,10 +57,14 @@ class CourseController extends Controller
                     ->where('user_id', auth()->id())
                     ->exists();
 
-            // دوره منتشرنشده فقط برای کاربران ثبت‌نام‌شده قابل مشاهده است
+            // مدیرها (مدیر کل و مدیر محتوا) بدون ثبت‌نام هم اجازه دارند
+            $isManager = auth()->check() && auth()->user()->isAdminOrSuperAdmin();
+            $canAccess = $isEnrolled || $isManager;
+
+            // دوره منتشرنشده فقط برای ثبت‌نام‌شده‌ها و مدیرها قابل مشاهده است
             if (
                 $course->status !== CourseStatus::PUBLISHED
-                && ! $isEnrolled
+                && ! $canAccess
             ) {
                 abort(404);
             }
@@ -72,7 +75,7 @@ class CourseController extends Controller
                 'sessions' => fn ($q) => $q->orderBy('session_order'),
             ]);
 
-            return view('courses.show', compact('course', 'isEnrolled'));
+            return view('courses.show', compact('course', 'isEnrolled', 'canAccess'));
 
         } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
             throw $exception;

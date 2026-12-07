@@ -29,7 +29,12 @@
             <p class="text-sm text-gray-500">اگر نمی‌خواهید رمز عبور تغییر کند، این بخش را خالی بگذارید.</p>
 
             <div>
-                <label class="block mb-1">رمز عبور جدید (اختیاری)</label>
+                <label class="block mb-1">رمز فعلی (فقط برای تغییر رمز)</label>
+                <input type="password" name="current_password" class="w-full border rounded p-2">
+                @error('current_password') <p class="text-red-600 text-sm">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <label class="block mb-1">رمز جدید</label>
                 <input type="password" name="password" class="w-full border rounded p-2">
                 @error('password') <p class="text-red-600 text-sm">{{ $message }}</p> @enderror
             </div>

@@ -23,8 +23,17 @@ class EnrollmentController extends Controller
         try {
             $user = Auth::user();
 
+            // فقط کاربران عادی می‌توانند ثبت‌نام کنند
+            if (! in_array($user->role?->name, [
+                \App\Enums\RoleName::USER->value,
+                \App\Enums\RoleName::SUPER_ADMIN->value,
+            ], true)) {
+                return back()->with('error', 'شما اجازه ثبت‌نام در دوره را ندارید.');
+            }
+
             // جلوگیری از ثبت‌نام در دوره منتشرنشده
             if ($course->status !== CourseStatus::PUBLISHED) {
+                // بقیه‌ی کد بدون تغییر
                 return back()->with(
                     'error',
                     'این دوره در حال حاضر منتشر نشده است.'
@@ -116,11 +125,12 @@ class EnrollmentController extends Controller
                     ->where('course_id', $course->id)
                     ->exists();
 
-            // دوره پیش‌نویس فقط برای کاربران ثبت‌نام‌شده قابل مشاهده است
-            if (
-                $course->status !== CourseStatus::PUBLISHED
-                && ! $isEnrolled
-            ) {
+            // مدیران بدون ثبت‌نام هم به همه جلسات و دوره‌های پیش‌نویس دسترسی دارند
+            $isManager = Auth::check() && Auth::user()->isAdminOrSuperAdmin();
+            $canAccess = $isEnrolled || $isManager;
+
+            // دوره پیش‌نویس فقط برای ثبت‌نام‌شده‌ها و مدیران قابل مشاهده است
+            if ($course->status !== CourseStatus::PUBLISHED && ! $canAccess) {
                 abort(404);
             }
 
@@ -129,14 +139,15 @@ class EnrollmentController extends Controller
                 return view('courses.session', compact('course', 'session'));
             }
 
-            // جلسات اصلی فقط برای کاربران ثبت‌نام‌شده
+            // جلسات اصلی: ابتدا ورود
             if (! Auth::check()) {
                 return redirect()
                     ->route('login')
                     ->with('error', 'برای مشاهده این جلسه ابتدا وارد حساب کاربری خود شوید.');
             }
 
-            if (! $isEnrolled) {
+            // سپس ثبت‌نام (یا مدیر بودن)
+            if (! $canAccess) {
                 return redirect()
                     ->route('courses.show', $course->slug)
                     ->with('error', 'برای مشاهده این جلسه باید در دوره ثبت‌نام کنید.');

@@ -26,6 +26,7 @@ class UpdateProfileRequest extends FormRequest
                 'regex:/^09[0-9]{9}$/',
                 Rule::unique('users', 'mobile')->ignore($userId),
             ],
+            'current_password' => ['nullable', 'required_with:password', 'current_password'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ];
     }
@@ -39,8 +40,11 @@ class UpdateProfileRequest extends FormRequest
             'mobile.size'         => 'شماره موبایل باید ۱۱ رقم باشد.',
             'mobile.regex'        => 'شماره موبایل باید با ۰۹ شروع شود.',
             'mobile.unique'       => 'این شماره موبایل قبلاً ثبت شده است.',
-            'password.min'        => 'رمز عبور باید حداقل ۸ کاراکتر باشد.',
-            'password.confirmed'  => 'تکرار رمز عبور مطابقت ندارد.',
+            'current_password.required_with' => 'برای تغییر رمز، رمز فعلی را وارد کنید.',
+            'current_password.current_password' => 'رمز فعلی نادرست است.',
+            'password.min' => 'رمز عبور باید حداقل ۸ کاراکتر باشد.',
+            'password.confirmed' => 'تکرار رمز عبور مطابقت ندارد.',
+
         ];
     }
 
@@ -51,6 +55,7 @@ class UpdateProfileRequest extends FormRequest
             'last_name'  => 'نام خانوادگی',
             'mobile'     => 'شماره موبایل',
             'password'   => 'رمز عبور',
+            'current_password' => 'رمز فعلی',
         ];
     }
 }

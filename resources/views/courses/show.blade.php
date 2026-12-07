@@ -54,7 +54,7 @@
                     </div>
 
                     <div>
-                        @if($isEnrolled)
+                        @if($canAccess)
                             <a href="{{ route('courses.session', [$course->slug, $session->id]) }}" class="text-indigo-600 text-sm">تماشا</a>
                         @elseif($session->is_free_preview)
                             <a href="{{ route('courses.session', [$course->slug, $session->id]) }}"

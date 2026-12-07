@@ -1,7 +1,7 @@
 
 @extends('layouts.app')
 
-@section('title', 'خانه | آکادمی آنلاین دورنیکا')
+@section('title', 'خانه | آکادمی آنلاین درنیکا')
 
 @section('content')
 
@@ -853,7 +853,7 @@
 
                         <span class="hero-badge">
                             <i class="fas fa-star text-yellow-300"></i>
-                            به آکادمی آنلاین دورنیکا خوش آمدید
+                            به آکادمی آنلاین درنیکا خوش آمدید
                         </span>
 
                             <h1 class="hero-title">
@@ -863,7 +863,7 @@
                             </h1>
 
                             <p class="hero-description">
-                                در دورنیکا مهارت‌های جدید یاد بگیر،
+                                در درنیکا مهارت‌های جدید یاد بگیر،
                                 دانش خودت را توسعه بده و برای آینده حرفه‌ای
                                 آماده شو.
                             </p>
@@ -900,7 +900,7 @@
 
                             <p class="hero-description">
                                 از برنامه‌نویسی و طراحی وب تا پایگاه داده،
-                                مسیر یادگیری خودت را در دورنیکا شروع کن.
+                                مسیر یادگیری خودت را در درنیکا شروع کن.
                             </p>
 
                             <a href="{{ route('courses.index') }}" class="hero-button">
@@ -1063,7 +1063,7 @@
                     </h2>
 
                     <p class="section-description">
-                        جدیدترین آموزش‌های منتشر شده در دورنیکا
+                        جدیدترین آموزش‌های منتشر شده در درنیکا
                     </p>
                 </div>
 
@@ -1111,7 +1111,7 @@
             <div class="text-center mb-10">
 
                 <h2 class="section-heading">
-                    چرا آکادمی دورنیکا؟
+                    چرا آکادمی درنیکا؟
                 </h2>
 
                 <p class="section-description">
@@ -1263,7 +1263,7 @@
         </span>
 
                 <h2 class="section-heading mt-3">
-                    مسیر پیشرفت شما در دورنیکا
+                    مسیر پیشرفت شما در درنیکا
                 </h2>
 
                 <p class="section-description">
@@ -1293,7 +1293,7 @@
 
                             <span class="timeline-label">STEP 01</span>
 
-                            <h3>ثبت‌نام در دورنیکا</h3>
+                            <h3>ثبت‌نام در درنیکا</h3>
 
                             <p>
                                 حساب کاربری خودت را ایجاد کن و وارد آکادمی شو.
