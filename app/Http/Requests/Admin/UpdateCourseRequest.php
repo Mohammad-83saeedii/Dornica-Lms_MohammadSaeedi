@@ -32,6 +32,7 @@ class UpdateCourseRequest extends FormRequest
                 'required',
                 'string',
                 'max:200',
+                'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
                 Rule::unique(Course::class, 'slug')
                     ->withoutTrashed()
                     ->ignore($course),
@@ -70,6 +71,7 @@ class UpdateCourseRequest extends FormRequest
             'image' => [
                 'nullable',
                 'image',
+                'mimes:jpg,jpeg,png,webp',
                 'max:2048',
             ],
         ];

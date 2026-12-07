@@ -25,6 +25,71 @@
         .swiper-pagination-bullet-active {
             background: white !important;
         }
+
+        /* انیمیشن منوی موبایل */
+
+        /* منوی موبایل */
+        .mobile-menu-panel {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            visibility: hidden;
+            transform: translateY(-15px);
+            transition:
+                max-height 0.45s ease,
+                opacity 0.3s ease,
+                transform 0.4s ease,
+                visibility 0.4s ease;
+        }
+
+        .mobile-menu-panel.is-open {
+            max-height: 600px;
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        /* دکمه منو */
+        #mobile-menu-btn {
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+
+        #mobile-menu-btn:active {
+            transform: scale(0.9);
+        }
+
+        #mobile-menu-btn i {
+            transition: transform 0.3s ease;
+        }
+
+        #mobile-menu-btn.active i {
+            transform: rotate(90deg);
+        }
+
+        /* آیتم‌های منو */
+        .mobile-menu-item {
+            opacity: 0;
+            transform: translateX(25px);
+            transition:
+                opacity 0.35s ease,
+                transform 0.35s ease;
+        }
+
+        .mobile-menu-panel.is-open .mobile-menu-item {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+
+        /* نمایش مرحله‌ای آیتم‌ها */
+        .mobile-menu-panel.is-open li:nth-child(1) { transition-delay: 0.05s; }
+        .mobile-menu-panel.is-open li:nth-child(2) { transition-delay: 0.10s; }
+        .mobile-menu-panel.is-open li:nth-child(3) { transition-delay: 0.15s; }
+        .mobile-menu-panel.is-open li:nth-child(4) { transition-delay: 0.20s; }
+        .mobile-menu-panel.is-open li:nth-child(5) { transition-delay: 0.25s; }
+        .mobile-menu-panel.is-open li:nth-child(6) { transition-delay: 0.30s; }
+        .mobile-menu-panel.is-open li:nth-child(7) { transition-delay: 0.35s; }
+
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen flex flex-col">
@@ -75,30 +140,100 @@
         </div>
 
         {{-- منوی موبایل --}}
-        <button id="mobile-menu-btn" class="md:hidden text-gray-700">
-            <i class="fas fa-bars text-2xl"></i>
+
+        <button id="mobile-menu-btn"
+                type="button"
+                aria-label="باز کردن منو"
+                aria-expanded="false"
+                class="md:hidden flex h-10 w-10 items-center justify-center rounded-xl text-gray-700 hover:bg-indigo-50 hover:text-indigo-600">
+
+            <i id="mobile-menu-icon" class="fas fa-bars text-xl"></i>
+
         </button>
+
     </div>
 
     {{-- منوی موبایل --}}
-    <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
-        <div class="container mx-auto px-4 py-3 flex flex-col gap-3">
-            <a href="{{ route('home') }}" class="text-gray-700 py-2">خانه</a>
-            <a href="{{ route('courses.index') }}" class="text-gray-700 py-2">دوره‌ها</a>
+
+    {{-- Mobile Animated Menu --}}
+    <div id="mobile-menu"
+         class="mobile-menu-panel md:hidden border-t border-gray-100 bg-white shadow-lg">
+
+        <div class="container mx-auto flex flex-col gap-1 px-4 py-3">
+
+            <a href="{{ route('home') }}"
+               class="flex items-center gap-3 rounded-xl px-4 py-3 text-gray-700 transition hover:bg-indigo-50 hover:text-indigo-600">
+                <i class="fas fa-home w-5 text-indigo-500"></i>
+                خانه
+            </a>
+
+            <a href="{{ route('courses.index') }}"
+               class="flex items-center gap-3 rounded-xl px-4 py-3 text-gray-700 transition hover:bg-indigo-50 hover:text-indigo-600">
+                <i class="fas fa-book-open w-5 text-indigo-500"></i>
+                دوره‌ها
+            </a>
+
             @auth
-                <a href="{{ route('my-courses.index') }}" class="text-gray-700 py-2">دوره‌های من</a>
-                <a href="{{ route('orders.index') }}" class="text-gray-700 py-2">سفارش‌ها</a>
-                <a href="{{ route('profile.edit') }}" class="text-gray-700 py-2">پروفایل</a>
+
+                <a href="{{ route('my-courses.index') }}"
+                   class="flex items-center gap-3 rounded-xl px-4 py-3 text-gray-700 transition hover:bg-indigo-50 hover:text-indigo-600">
+                    <i class="fas fa-graduation-cap w-5 text-indigo-500"></i>
+                    دوره‌های من
+                </a>
+
+                <a href="{{ route('orders.index') }}"
+                   class="flex items-center gap-3 rounded-xl px-4 py-3 text-gray-700 transition hover:bg-indigo-50 hover:text-indigo-600">
+                    <i class="fas fa-shopping-bag w-5 text-indigo-500"></i>
+                    سفارش‌ها
+                </a>
+
+                <a href="{{ route('profile.edit') }}"
+                   class="flex items-center gap-3 rounded-xl px-4 py-3 text-gray-700 transition hover:bg-indigo-50 hover:text-indigo-600">
+                    <i class="fas fa-user w-5 text-indigo-500"></i>
+                    پروفایل
+                </a>
+
+                @if(auth()->user()->isAdminOrSuperAdmin())
+                    <a href="{{ route('admin.dashboard') }}"
+                       class="flex items-center gap-3 rounded-xl px-4 py-3 text-gray-700 transition hover:bg-indigo-50 hover:text-indigo-600">
+                        <i class="fas fa-cog w-5 text-indigo-500"></i>
+                        پنل مدیریت
+                    </a>
+                @endif
+
+                <div class="my-2 border-t border-gray-100"></div>
+
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button class="text-red-600 py-2">خروج</button>
+
+                    <button type="submit"
+                            class="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-red-600 transition hover:bg-red-50">
+                        <i class="fas fa-sign-out-alt w-5"></i>
+                        خروج از حساب
+                    </button>
                 </form>
+
             @else
-                <a href="{{ route('login') }}" class="text-gray-700 py-2">ورود</a>
-                <a href="{{ route('register') }}" class="text-indigo-600 py-2">ثبت‌نام</a>
+
+                <div class="my-2 border-t border-gray-100"></div>
+
+                <a href="{{ route('login') }}"
+                   class="flex items-center gap-3 rounded-xl px-4 py-3 text-gray-700 transition hover:bg-indigo-50">
+                    <i class="fas fa-sign-in-alt w-5 text-indigo-500"></i>
+                    ورود
+                </a>
+
+                <a href="{{ route('register') }}"
+                   class="mt-1 flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white shadow-md transition hover:bg-indigo-700">
+                    <i class="fas fa-user-plus"></i>
+                    ثبت‌نام
+                </a>
+
             @endauth
+
         </div>
     </div>
+
 </header>
 
 {{-- 📢 پیام‌ها --}}
@@ -152,10 +287,83 @@
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 <script>
     // منوی موبایل
-    document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
-        document.getElementById('mobile-menu')?.classList.toggle('hidden');
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const menuButton = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('mobile-menu-icon');
+
+        if (!menuButton || !mobileMenu || !menuIcon) return;
+
+        // انتخاب لینک‌ها و دکمه خروج
+        const menuItems = mobileMenu.querySelectorAll('a, form button');
+
+        // آماده‌سازی آیتم‌ها
+        menuItems.forEach(function (item, index) {
+            item.classList.add('mobile-menu-item');
+            item.style.transitionDelay = '0s';
+        });
+
+        function openMenu() {
+
+            mobileMenu.classList.add('is-open');
+            menuButton.classList.add('active');
+
+            menuIcon.classList.remove('fa-bars');
+            menuIcon.classList.add('fa-xmark');
+
+            menuButton.setAttribute('aria-expanded', 'true');
+            menuButton.setAttribute('aria-label', 'بستن منو');
+
+            // نمایش مرحله‌ای آیتم‌ها
+            menuItems.forEach(function (item, index) {
+                item.style.transitionDelay = (index * 0.09) + 's';
+            });
+        }
+
+        function closeMenu() {
+
+            mobileMenu.classList.remove('is-open');
+            menuButton.classList.remove('active');
+
+            menuIcon.classList.remove('fa-xmark');
+            menuIcon.classList.add('fa-bars');
+
+            menuButton.setAttribute('aria-expanded', 'false');
+            menuButton.setAttribute('aria-label', 'باز کردن منو');
+
+            // حذف تأخیر برای بسته شدن سریع‌تر
+            menuItems.forEach(function (item) {
+                item.style.transitionDelay = '0s';
+            });
+        }
+
+        menuButton.addEventListener('click', function () {
+
+            if (mobileMenu.classList.contains('is-open')) {
+                closeMenu();
+            } else {
+                openMenu();
+            }
+
+        });
+
+        // بستن منو بعد از انتخاب لینک
+        menuItems.forEach(function (item) {
+            item.addEventListener('click', closeMenu);
+        });
+
+        // بستن منو هنگام بزرگ شدن صفحه
+        window.addEventListener('resize', function () {
+            if (window.innerWidth >= 768) {
+                closeMenu();
+            }
+        });
 
     });
+
+
 </script>
 @stack('scripts')
 </body>

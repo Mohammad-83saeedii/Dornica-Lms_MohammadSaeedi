@@ -114,11 +114,11 @@
                 </div>
 
                 <span class="text-sm text-gray-500">
-                تعداد نتایج:
-                <strong class="text-indigo-600">
-                    {{ $courses->total() }}
-                </strong>
-            </span>
+                    تعداد نتایج:
+                    <strong class="text-indigo-600">
+                        {{ $courses->total() }}
+                    </strong>
+                </span>
             </div>
 
             <div class="overflow-x-auto">
@@ -215,12 +215,21 @@
 
                                 <div class="flex items-center justify-center gap-2">
 
+                                    {{-- مدیریت جلسات --}}
+                                    <a href="{{ route('admin.courses.sessions.index', $course) }}"
+                                       title="مدیریت جلسات"
+                                       class="w-9 h-9 flex items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition">
+                                        <i class="fas fa-video"></i>
+                                    </a>
+
+                                    {{-- ویرایش --}}
                                     <a href="{{ route('admin.courses.edit', $course) }}"
                                        title="ویرایش دوره"
                                        class="w-9 h-9 flex items-center justify-center rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition">
                                         <i class="fas fa-pen"></i>
                                     </a>
 
+                                    {{-- حذف --}}
                                     <form action="{{ route('admin.courses.destroy', $course) }}"
                                           method="POST"
                                           class="delete-course-form"

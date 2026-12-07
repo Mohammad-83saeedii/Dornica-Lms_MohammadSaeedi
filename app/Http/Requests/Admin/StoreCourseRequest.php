@@ -30,10 +30,9 @@ class StoreCourseRequest extends FormRequest
                 'max:200',
             ],
             'slug' => [
-                'required',
-                'string',
-                'max:200',
-                Rule::unique(Course::class, 'slug')->withoutTrashed(),
+                'required', 'string', 'max:200',
+                'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
+                Rule::unique(Course::class, 'slug')->withoutTrashed()->ignore($course),
             ],
             'category_id' => [
                 'required',
@@ -59,11 +58,7 @@ class StoreCourseRequest extends FormRequest
                 'required',
                 new Enum(CourseStatus::class),
             ],
-            'image' => [
-                'required',
-                'image',
-                'max:2048',
-            ],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
