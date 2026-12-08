@@ -12,6 +12,20 @@
             <button class="bg-gray-800 text-white px-5 rounded-xl">جستجو</button>
         </form>
 
+        {{-- خلاصه سفارش‌ها --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                <p class="text-sm text-gray-500">تعداد سفارش‌ها (مطابق جستجو)</p>
+                <p class="text-2xl font-bold text-indigo-600 mt-1">{{ number_format($summary['count']) }}</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                <p class="text-sm text-gray-500">مجموع مبلغ سفارش‌ها (مطابق جستجو)</p>
+                <p class="text-2xl font-bold text-indigo-600 mt-1">{{ number_format($summary['total']) }} تومان</p>
+            </div>
+        </div>
+
+        {{-- فهرست سفارش‌ها --}}
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-x-auto">
             <table class="w-full text-right">
                 <thead class="bg-gray-50 text-sm text-gray-600">
@@ -32,7 +46,7 @@
                         <td class="p-4">{{ $order->course?->title ?? '—' }}</td>
                         <td class="p-4">{{ number_format($order->amount) }} تومان</td>
                         <td class="p-4">{{ $order->status === 'completed' ? 'تکمیل‌شده' : $order->status }}</td>
-                        <td class="p-4">{{ $order->created_at->format('Y/m/d') }}</td>
+                        <td class="p-4">{{ $order->created_at?->format('Y/m/d') ?? '—' }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="p-6 text-center text-gray-500">سفارشی یافت نشد.</td></tr>

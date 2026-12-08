@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -12,7 +13,28 @@ class OrderController extends Controller
     {
         $search = trim((string) $request->input('q'));
 
-        $orders = Order::with(['user', 'course'])
+        $query = $this->filteredQuery($search);
+
+        // مجموع‌ها بر اساس همان جستجوی فعلی (بدون صفحه‌بندی)
+        $summary = [
+            'count' => (clone $query)->count(),
+            'total' => (clone $query)->sum('amount'),
+        ];
+
+        $orders = $query
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.orders.index', compact('orders', 'search', 'summary'));
+    }
+
+    /**
+     * کوئری سفارش‌ها با رعایت جستجو (نام کاربر یا عنوان دوره).
+     */
+    private function filteredQuery(string $search): Builder
+    {
+        return Order::with(['user', 'course'])
             ->when($search !== '', function ($query) use ($search) {
                 $like = "%{$search}%";
 
@@ -25,11 +47,6 @@ class OrderController extends Controller
                         $c->where('title', 'like', $like);
                     });
                 });
-            })
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
-
-        return view('admin.orders.index', compact('orders', 'search'));
+            });
     }
 }

@@ -12,13 +12,19 @@ class OrderController extends Controller
     public function index()
     {
         try {
-            $orders = Auth::user()
-                ->orders()
+            $user = Auth::user();
+
+            $orders = $user->orders()
                 ->with('course')
                 ->latest()
                 ->paginate(10);
 
-            return view('orders.index', compact('orders'));
+            $summary = [
+                'count' => $user->orders()->count(),
+                'total' => $user->orders()->sum('amount'),
+            ];
+
+            return view('orders.index', compact('orders', 'summary'));
         } catch (Exception $exception) {
             Log::error('Orders index error: ' . $exception->getMessage(), [
                 'user_id' => auth()->id(),
