@@ -28,8 +28,7 @@ class CourseController extends Controller
             $search = $request->input('q');
             $sort = $request->input('sort', 'latest');
 
-            $query = Course::with(['category', 'teacher']);
-
+            $query = Course::with(['category', 'teacher'])->withCount('enrollments');
 
 
             if ($search) {

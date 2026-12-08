@@ -230,21 +230,44 @@
                                     </a>
 
                                     {{-- حذف --}}
-                                    <form action="{{ route('admin.courses.destroy', $course) }}"
-                                          method="POST"
-                                          class="delete-course-form"
-                                          data-course-title="{{ $course->title }}">
+                                    {{-- حذف --}}
+                                    <div class="relative group">
 
-                                        @csrf
-                                        @method('DELETE')
+                                        @if($course->enrollments_count > 0)
 
-                                        <button type="submit"
-                                                title="حذف دوره"
-                                                class="w-9 h-9 flex items-center justify-center rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
+                                            {{-- دوره دارای ثبت‌نام: دکمه غیرفعال، بدون هیچ عملیاتی --}}
+                                            <button type="button"
+                                                    disabled
+                                                    aria-label="این دوره دارای ثبت‌نام است و قابل حذف نیست"
+                                                    class="w-9 h-9 flex items-center justify-center rounded-lg bg-red-50 text-red-300 opacity-60 cursor-not-allowed">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
 
-                                    </form>
+                                            <div class="pointer-events-none absolute bottom-full left-0 mb-2 w-56 whitespace-normal rounded-lg bg-gray-800 px-3 py-2 text-right text-xs leading-5 text-white opacity-0 transition group-hover:opacity-100 z-20">
+                                                این دوره {{ $course->enrollments_count }} ثبت‌نام دارد و قابل حذف نیست.
+                                            </div>
+
+                                        @else
+
+                                            <form action="{{ route('admin.courses.destroy', $course) }}"
+                                                  method="POST"
+                                                  class="delete-course-form"
+                                                  data-course-title="{{ $course->title }}">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit"
+                                                        title="حذف دوره"
+                                                        class="w-9 h-9 flex items-center justify-center rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+
+                                            </form>
+
+                                        @endif
+
+                                    </div>
 
                                 </div>
 
