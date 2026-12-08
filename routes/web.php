@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
@@ -14,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\CourseSessionController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\AdminAuthController;
 // ---------- عمومی ----------
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -53,7 +53,16 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:5,1');
 });
 
+// ---------- ورود مدیران (جدا از ورود کاربران) ----------
+Route::prefix('admin')->name('admin.')->middleware('guest')->group(function () {
 
+    Route::get('login', [AdminAuthController::class, 'showLogin'])
+        ->name('login');
+
+    Route::post('login', [AdminAuthController::class, 'login'])
+        ->middleware('throttle:5,1')
+        ->name('login.submit');
+});
 
 // ---------- کاربران واردشده ----------
 Route::middleware('auth')->group(function () {

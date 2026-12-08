@@ -65,10 +65,15 @@ class AuthController extends Controller
     public function login(LoginRequest $request)
     {
         try {
-            if (!Auth::attempt(
-                $request->only('email', 'password'),
-                $request->boolean('remember')
-            )) {
+            // این صفحه فقط برای کاربران عادی است؛ مدیران از /admin/login وارد می‌شوند
+            $credentials = $request->only('email', 'password') + [
+                    fn ($query) => $query->whereHas(
+                        'role',
+                        fn ($role) => $role->where('name', RoleName::USER->value)
+                    ),
+                ];
+
+            if (!Auth::attempt($credentials, $request->boolean('remember'))) {
                 return back()
                     ->withInput($request->only('email'))
                     ->withErrors([
@@ -80,11 +85,7 @@ class AuthController extends Controller
 
             $user = Auth::user();
 
-            if ($user->isAdminOrSuperAdmin()) {
-                return redirect()
-                    ->route('admin.dashboard')
-                    ->with('success', 'خوش آمدید مدیر گرامی!');
-            }
+
 
             if ($user->isTeacher()) {
                 return redirect()
@@ -111,11 +112,15 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         try {
+            $wasAdmin = Auth::user()?->isAdminOrSuperAdmin() ?? false;
+
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('home')->with('success', 'با موفقیت خارج شدید.');
+            return $wasAdmin
+                ? redirect()->route('admin.login')->with('success', 'با موفقیت خارج شدید.')
+                : redirect()->route('home')->with('success', 'با موفقیت خارج شدید.');
         } catch (Exception $exception) {
             Log::error('Logout error: ' . $exception->getMessage());
 
