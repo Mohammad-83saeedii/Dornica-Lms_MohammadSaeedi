@@ -163,7 +163,38 @@
 
             </div>
         </section>
+        {{-- Enrollment Chart --}}
+        <section class="min-w-0 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
 
+            <div class="mb-5 flex items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-black text-gray-800">ثبت‌نام‌ها در ۱۰ روز اخیر</h2>
+                    <p class="mt-1 text-xs text-gray-500">روزهای بدون ثبت‌نام هم نمایش داده می‌شوند.</p>
+                </div>
+
+                <span class="text-sm text-gray-500">
+                    جمع:
+                    <strong class="text-indigo-600">{{ number_format($enrollmentChart['total']) }}</strong>
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <div class="flex min-w-[480px] items-end gap-2">
+                    @foreach($enrollmentChart['points'] as $point)
+                        <div class="flex flex-1 flex-col items-center justify-end gap-1">
+                            <span class="text-xs font-bold text-indigo-600">{{ $point['count'] }}</span>
+
+                            <div class="w-full rounded-t-lg {{ $point['count'] > 0 ? 'bg-indigo-500' : 'bg-gray-200' }}"
+                                 style="height: {{ $point['bar'] }}px"
+                                 title="{{ $point['label'] }}: {{ $point['count'] }} ثبت‌نام"></div>
+
+                            <span class="text-[10px] text-gray-400">{{ $point['label'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+        </section>
         {{-- Details and Revenue --}}
         <section class="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-3">
 
