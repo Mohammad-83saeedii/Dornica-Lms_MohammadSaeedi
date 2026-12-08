@@ -11,7 +11,13 @@
                    class="flex-1 border border-gray-200 rounded-xl py-3 px-4 outline-none focus:border-indigo-500">
             <button class="bg-gray-800 text-white px-5 rounded-xl">جستجو</button>
         </form>
-
+        <div class="flex justify-end">
+            <a href="{{ route('admin.orders.export', ['q' => $search]) }}"
+               class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl transition">
+                <i class="fas fa-file-excel"></i>
+                خروجی اکسل
+            </a>
+        </div>
         {{-- خلاصه سفارش‌ها --}}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
@@ -56,5 +62,6 @@
         </div>
 
         {{ $orders->links() }}
+
     </div>
 @endsection

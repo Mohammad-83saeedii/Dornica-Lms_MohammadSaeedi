@@ -162,6 +162,7 @@ Route::middleware('auth')->group(function () {
             Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
             Route::get('users/{user}', [AdminUserController::class, 'show'])->name('users.show');
             Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
+            Route::get('orders/export', [AdminOrderController::class, 'export'])->name('orders.export');
             // مدیریت کاربران
             // مدیریت سفارش‌های همه کاربران
             // تنظیمات مدیریتی
