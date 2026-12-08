@@ -30,7 +30,8 @@ class CourseController extends Controller
 
             $sort = $request->input('sort', 'latest');
             match ($sort) {
-                'popular' => $query->orderByDesc('enrollments_count')->orderByDesc('id'),                default   => $query->latest(),
+                'popular' => $query->orderByDesc('enrollments_count')->orderByDesc('id'),
+                default   => $query->latest(),
             };
 
             $courses    = $query->paginate(9)->withQueryString();

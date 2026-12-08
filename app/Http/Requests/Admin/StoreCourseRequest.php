@@ -32,8 +32,7 @@ class StoreCourseRequest extends FormRequest
             'slug' => [
                 'required', 'string', 'max:200',
                 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
-                Rule::unique(Course::class, 'slug')->withoutTrashed()->ignore($course),
-            ],
+                Rule::unique(Course::class, 'slug')->withoutTrashed(),            ],
             'category_id' => [
                 'required',
                 Rule::exists(Category::class, 'id')->withoutTrashed(),
@@ -58,7 +57,17 @@ class StoreCourseRequest extends FormRequest
                 'required',
                 new Enum(CourseStatus::class),
             ],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ];
+    }
+    public function messages(): array
+    {
+        return [
+            'slug.regex' => 'آدرس دوره فقط می‌تواند شامل حروف انگلیسی کوچک، عدد و خط تیره باشد (مثلاً javascript-full-course).',
+            'slug.unique' => 'این آدرس قبلاً برای دوره‌ی دیگری استفاده شده است.',
+            'image.required' => 'تصویر دوره الزامی است.',
+            'image.mimes' => 'تصویر دوره فقط می‌تواند JPG، PNG یا WebP باشد.',
+            'image.max' => 'حجم تصویر دوره نباید بیشتر از ۲ مگابایت باشد.',
         ];
     }
 

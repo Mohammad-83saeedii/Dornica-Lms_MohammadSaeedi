@@ -5,13 +5,24 @@
 @section('content')
     <div class="bg-white rounded shadow p-6 mb-6">
         <div class="flex flex-col md:flex-row gap-6">
+
+            {{-- تصویر دوره --}}
+            @if($course->image)
+                <div class="md:w-64 flex-shrink-0">
+                    <img src="{{ $course->imageUrl }}" alt="{{ $course->title }}"
+                         class="w-full h-48 object-cover rounded">
+                </div>
+            @endif
+
             <div class="flex-1">
-            <span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded">
-                {{ $course->category->title }}
-            </span>
+                <span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded">
+                    {{ $course->category?->title }}
+                </span>
                 <h1 class="text-2xl font-bold mt-2 mb-3">{{ $course->title }}</h1>
                 <p class="text-gray-700 mb-4">{{ $course->short_description }}</p>
-                <p class="text-gray-500 text-sm">مدرس: {{ $course->teacher->first_name . ' ' . $course->teacher->last_name }}</p>
+                <p class="text-gray-500 text-sm">
+                    مدرس: {{ $course->teacher ? $course->teacher->first_name . ' ' . $course->teacher->last_name : '—' }}
+                </p>
                 <p class="text-gray-500 text-sm">تعداد جلسات: {{ $course->sessions->count() }}</p>
             </div>
 
@@ -55,7 +66,8 @@
 
                     <div>
                         @if($canAccess)
-                            <a href="{{ route('courses.session', [$course->slug, $session->id]) }}" class="text-indigo-600 text-sm">تماشا</a>
+                            <a href="{{ route('courses.session', [$course->slug, $session->id]) }}"
+                               class="text-indigo-600 text-sm">تماشا</a>
                         @elseif($session->is_free_preview)
                             <a href="{{ route('courses.session', [$course->slug, $session->id]) }}"
                                class="text-green-600 text-sm hover:text-green-700">

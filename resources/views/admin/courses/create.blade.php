@@ -203,13 +203,13 @@
                     <label for="image" class="block text-sm font-medium text-gray-700 mb-2">
                         تصویر دوره <span class="text-red-500">*</span>
                     </label>
-
                     <input type="file"
                            id="image"
                            name="image"
                            accept="image/*"
                            required
-                           class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+                           oninvalid="this.setCustomValidity('لطفاً تصویر دوره را انتخاب کنید.')"
+                           oninput="this.setCustomValidity('')">
 
                     <p class="text-xs text-gray-400 mt-2">
                         حداکثر حجم تصویر ۲ مگابایت است.
