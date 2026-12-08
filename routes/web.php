@@ -32,18 +32,27 @@ Route::prefix('courses')->name('courses.')->group(function () {
 
 
 // ---------- مهمان ----------
+
+// ---------- مهمان ----------
 Route::middleware('guest')->group(function () {
 
+    // نمایش فرم ثبت‌نام
     Route::get('register', [AuthController::class, 'showRegister'])
         ->name('register');
 
-    Route::post('register', [AuthController::class, 'register']);
+    // پردازش ثبت‌نام با محدودیت درخواست
+    Route::post('register', [AuthController::class, 'register'])
+        ->middleware('throttle:5,1');
 
+    // نمایش فرم ورود
     Route::get('login', [AuthController::class, 'showLogin'])
         ->name('login');
 
-    Route::post('login', [AuthController::class, 'login']);
+    // پردازش ورود با محدودیت درخواست
+    Route::post('login', [AuthController::class, 'login'])
+        ->middleware('throttle:5,1');
 });
+
 
 
 // ---------- کاربران واردشده ----------
