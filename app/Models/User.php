@@ -60,6 +60,7 @@ class User extends Authenticatable
         'password',
         'remember_token',
         'is_teacher',
+        'profile_photo'
     ];
 
     public function role()

@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,
+            'admin.role' => \App\Http\Middleware\EnsureAdminRole::class,
         ]);
 
 
@@ -21,6 +22,15 @@ return Application::configure(basePath: dirname(__DIR__))
             return $request->is('admin', 'admin/*')
                 ? route('admin.login')
                 : route('login');
+
+
+        });
+
+        // مدیری که واردشده و به صفحه ورود می‌رود به پنل برگردد
+        $middleware->redirectUsersTo(function (Request $request) {
+            return $request->is('admin', 'admin/*')
+                ? route('admin.dashboard')
+                : route('home');
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
