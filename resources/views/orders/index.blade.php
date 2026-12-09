@@ -36,11 +36,7 @@
                     <td class="p-3">{{ $order->course?->title ?? '—' }}</td>
                     <td class="p-3">{{ number_format($order->amount) }} تومان</td>
                     <td class="p-3">
-                        @if($order->status === 'completed')
-                            <span class="text-green-600 text-sm">تکمیل‌شده</span>
-                        @else
-                            <span class="text-yellow-600 text-sm">{{ $order->status }}</span>
-                        @endif
+                        <span class="text-sm {{ $order->status === 'completed' ? 'text-green-600' : 'text-yellow-600' }}">{{ $order->status_label }}</span>
                     </td>
                     <td class="p-3 text-sm text-gray-500">{{ $order->created_at?->format('Y/m/d') ?? '—' }}</td>
                 </tr>
@@ -55,5 +51,5 @@
 
     <div class="mt-6 flex justify-center">
         {{ $orders->links() }}
-    </div>
+    </div
 @endsection

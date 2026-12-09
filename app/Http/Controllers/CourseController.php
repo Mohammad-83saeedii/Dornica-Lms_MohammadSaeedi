@@ -9,6 +9,7 @@ use App\Models\Course;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 class CourseController extends Controller
 {
@@ -53,16 +54,22 @@ class CourseController extends Controller
     public function show(Course $course)
     {
         try {
-            $isEnrolled = auth()->check()
+            // بررسی ثبت‌نام کاربر در همین دوره
+            $webUser = Auth::guard('web')->user();
+
+            $isEnrolled = $webUser !== null
                 && $course->enrollments()
-                    ->where('user_id', auth()->id())
+                    ->where('user_id', $webUser->id)
                     ->exists();
 
-            // مدیرها (مدیر کل و مدیر محتوا) بدون ثبت‌نام هم اجازه دارند
-            $isManager = auth()->check() && auth()->user()->isAdminOrSuperAdmin();
+            // مدیر فعال به دوره‌های پیش‌نویس هم دسترسی دارد
+            $admin = Auth::guard('admin')->user();
+
+            $isManager = $admin !== null && (bool) $admin->is_active;
+
             $canAccess = $isEnrolled || $isManager;
 
-            // دوره منتشرنشده فقط برای ثبت‌نام‌شده‌ها و مدیرها قابل مشاهده است
+            // دوره پیش‌نویس فقط برای ثبت‌نام‌شده‌ها و مدیر فعال
             if (
                 $course->status !== CourseStatus::PUBLISHED
                 && ! $canAccess
@@ -76,7 +83,11 @@ class CourseController extends Controller
                 'sessions' => fn ($q) => $q->orderBy('session_order'),
             ]);
 
-            return view('courses.show', compact('course', 'isEnrolled', 'canAccess'));
+            return view('courses.show', compact(
+                'course',
+                'isEnrolled',
+                'canAccess'
+            ));
 
         } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
             throw $exception;

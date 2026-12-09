@@ -29,8 +29,7 @@
                         <td class="p-4">{{ $order->id }}</td>
                         <td class="p-4">{{ $order->course?->title ?? '—' }}</td>
                         <td class="p-4">{{ number_format($order->amount) }} تومان</td>
-                        <td class="p-4">{{ $order->status === 'completed' ? 'تکمیل‌شده' : $order->status }}</td>
-                        <td class="p-4">{{ $order->created_at->format('Y/m/d') }}</td>
+                        <td class="p-4">{{ $order->status_label }}</td>                        <td class="p-4">{{ $order->created_at->format('Y/m/d') }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="5" class="p-6 text-center text-gray-500">این کاربر سفارشی ندارد.</td></tr>

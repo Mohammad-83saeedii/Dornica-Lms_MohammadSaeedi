@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>@yield('title', 'دورنیکا | آکادمی آنلاین')</title>
+    <title>@yield('title', 'درنیکا | آکادمی آنلاین')</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
@@ -127,10 +126,10 @@
                 دوره‌ها
             </a>
 
+
             @auth
 
-                {{-- داشبورد شخصی فقط برای کاربر و مدیرکل --}}
-                @if(auth()->user()->isSuperAdmin() || auth()->user()->role?->name === 'user')
+                @if(auth()->user()->role?->name === 'user')
 
                     <a href="{{ route('dashboard') }}"
                        class="text-gray-700 hover:text-indigo-600 transition">
@@ -150,61 +149,76 @@
 
                 @endif
 
-
-                {{-- پنل مدیریت برای مدیرکل و مدیر محتوا --}}
-                @if(auth()->user()->isAdminOrSuperAdmin())
-
-                    <a href="{{ route('admin.dashboard') }}"
-                       class="text-gray-700 hover:text-indigo-600 transition">
-                        پنل مدیریت
-                    </a>
-
-                @endif
-
             @endauth
 
         </nav>
 
 
+
+
+
         {{-- ورود و پروفایل --}}
         <div class="hidden md:flex items-center gap-3">
 
-            @auth
+            @if(auth()->check())
 
-                <a href="{{ route('profile.edit') }}"
-                   class="flex items-center gap-2 text-gray-700 hover:text-indigo-600">
+                <div class="relative group">
 
-                    <i class="fas fa-user-circle text-xl"></i>
+                    <a href="{{ route('profile.edit') }}"
+                       class="flex items-center gap-3 rounded-full border border-gray-200 bg-white px-3 py-2 shadow-sm">
 
-                    <span>{{ auth()->user()->first_name }}</span>
+                        @if(auth()->user()->profile_photo)
+                            <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}"
+                                 alt="عکس پروفایل"
+                                 class="w-12 h-12 rounded-full object-cover border-2 border-indigo-100">
+                        @else
+                            <span class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <i class="fas fa-user text-xl"></i>
+                    </span>
+                        @endif
 
-                </a>
+                        <span class="font-semibold text-gray-700">
+                    {{ auth()->user()->first_name }}
+                </span>
 
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
+                        <i class="fas fa-chevron-down text-gray-400 text-sm"></i>
+                    </a>
 
-                    <button type="submit"
-                            class="text-red-600 hover:text-red-700 text-sm">
+                    <div class="absolute left-0 top-full pt-2 w-48 hidden group-hover:block group-focus-within:block z-50">
+                        <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-2">
 
-                        <i class="fas fa-sign-out-alt"></i>
-                        خروج
+                            <a href="{{ route('profile.edit') }}"
+                               class="flex items-center gap-3 px-3 py-3 rounded-lg text-gray-700 hover:bg-indigo-50">
+                                <i class="fas fa-user-edit"></i>
+                                ویرایش پروفایل
+                            </a>
 
-                    </button>
-                </form>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit"
+                                        class="flex w-full items-center gap-3 px-3 py-3 rounded-lg text-red-600 hover:bg-red-50">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    خروج از حساب
+                                </button>
+                            </form>
+
+                        </div>
+                    </div>
+
+                </div>
 
             @else
 
-                <a href="{{ route('login') }}"
-                   class="text-gray-700 hover:text-indigo-600 px-3 py-1">
+                <a href="{{ route('login') }}" class="text-gray-700 px-3 py-1">
                     ورود
                 </a>
 
                 <a href="{{ route('register') }}"
-                   class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition">
+                   class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">
                     ثبت‌نام
                 </a>
 
-            @endauth
+            @endif
 
         </div>
 
@@ -249,8 +263,7 @@
             @auth
 
                 {{-- لینک‌های شخصی --}}
-                @if(auth()->user()->isSuperAdmin() || auth()->user()->role?->name === 'user')
-
+                @if(auth()->user()->role?->name === 'user')
                     <a href="{{ route('dashboard') }}"
                        class="flex items-center gap-3 rounded-xl px-4 py-3 text-gray-700 transition hover:bg-indigo-50 hover:text-indigo-600">
 
@@ -278,27 +291,10 @@
                 @endif
 
 
-                {{-- پنل مدیریت --}}
-                @if(auth()->user()->isAdminOrSuperAdmin())
-
-                    <a href="{{ route('admin.dashboard') }}"
-                       class="flex items-center gap-3 rounded-xl px-4 py-3 text-gray-700 transition hover:bg-indigo-50 hover:text-indigo-600">
-
-                        <i class="fas fa-cog w-5 text-indigo-500"></i>
-                        پنل مدیریت
-
-                    </a>
-
-                @endif
 
 
-                <a href="{{ route('profile.edit') }}"
-                   class="flex items-center gap-3 rounded-xl px-4 py-3 text-gray-700 transition hover:bg-indigo-50 hover:text-indigo-600">
 
-                    <i class="fas fa-user w-5 text-indigo-500"></i>
-                    پروفایل
-
-                </a>
+                <a href="{{ route('profile.edit') }}">پروفایل</a>
 
 
                 <div class="my-2 border-t border-gray-100"></div>
@@ -444,7 +440,7 @@
 
         <div class="border-t border-white/20 mt-6 pt-4 text-center text-sm">
 
-            © {{ date('Y') }} دورنیکا — تمامی حقوق محفوظ است.
+            © {{ date('Y') }} درنیکا — تمامی حقوق محفوظ است.
 
         </div>
 

@@ -38,12 +38,21 @@
                         <td class="p-4 flex gap-3">
                             <a href="{{ route('admin.categories.edit', $category) }}" class="text-indigo-600">ویرایش</a>
 
-                            <form method="POST" action="{{ route('admin.categories.destroy', $category) }}"
-                                  onsubmit="return confirm('این دسته‌بندی حذف شود؟')">
-                                @csrf
-                                @method('DELETE')
-                                <button class="text-red-600">حذف</button>
-                            </form>
+                            @if($category->courses_count > 0)
+                                <button type="button" disabled
+                                        class="text-red-300 opacity-60 cursor-not-allowed"
+                                        title="این دسته‌بندی دارای دوره است و قابل حذف نیست">
+                                    حذف
+                                </button>
+                                {{-- tooltip با group-hover مثل صفحهٔ دوره‌ها --}}
+                            @else
+                                <form method="POST" action="{{ route('admin.categories.destroy', $category) }}"
+                                      onsubmit="return confirm('این دسته‌بندی حذف شود؟')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="text-red-600">حذف</button>
+                                </form>
+                            @endif
                         </td>
                     </tr>
                 @empty

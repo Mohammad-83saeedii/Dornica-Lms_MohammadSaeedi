@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class EnrollmentController extends Controller
 {
@@ -33,7 +34,6 @@ class EnrollmentController extends Controller
 
             // جلوگیری از ثبت‌نام در دوره منتشرنشده
             if ($course->status !== CourseStatus::PUBLISHED) {
-                // بقیه‌ی کد بدون تغییر
                 return back()->with(
                     'error',
                     'این دوره در حال حاضر منتشر نشده است.'
@@ -90,7 +90,9 @@ class EnrollmentController extends Controller
     public function myCourses()
     {
         try {
-            $courses = Auth::user()
+            // دوره‌های پیش‌نویس هم باید در دوره‌های من باقی بمانند
+            // چون کاربر قبلاً در آن‌ها ثبت‌نام کرده است.
+            $courses = Auth::guard('web')->user()
                 ->enrolledCourses()
                 ->with(['category', 'teacher'])
                 ->latest('enrollments.created_at')
@@ -119,18 +121,26 @@ class EnrollmentController extends Controller
             // جلسه باید متعلق به همین دوره باشد
             $session = $course->sessions()->findOrFail($sessionId);
 
-            // بررسی ثبت‌نام کاربر
-            $isEnrolled = Auth::check()
-                && Enrollment::where('user_id', Auth::id())
+            // بررسی ثبت‌نام کاربر فقط در همین دوره
+            $webUser = Auth::guard('web')->user();
+
+            $isEnrolled = $webUser !== null
+                && Enrollment::where('user_id', $webUser->id)
                     ->where('course_id', $course->id)
                     ->exists();
 
-            // مدیران بدون ثبت‌نام هم به همه جلسات و دوره‌های پیش‌نویس دسترسی دارند
-            $isManager = Auth::check() && Auth::user()->isAdminOrSuperAdmin();
+            // مدیر فعال به همه جلسات دسترسی دارد
+            $admin = Auth::guard('admin')->user();
+
+            $isManager = $admin !== null && (bool) $admin->is_active;
+
             $canAccess = $isEnrolled || $isManager;
 
-            // دوره پیش‌نویس فقط برای ثبت‌نام‌شده‌ها و مدیران قابل مشاهده است
-            if ($course->status !== CourseStatus::PUBLISHED && ! $canAccess) {
+            // دوره پیش‌نویس فقط برای ثبت‌نام‌شده‌ها و مدیر فعال
+            if (
+                $course->status !== CourseStatus::PUBLISHED
+                && ! $canAccess
+            ) {
                 abort(404);
             }
 
@@ -139,24 +149,33 @@ class EnrollmentController extends Controller
                 return view('courses.session', compact('course', 'session'));
             }
 
-            // جلسات اصلی: ابتدا ورود
-            if (! Auth::check()) {
+            // جلسات اصلی: ابتدا ورود به حساب کاربری
+            if (! Auth::guard('web')->check() && ! $isManager) {
                 return redirect()
                     ->route('login')
-                    ->with('error', 'برای مشاهده این جلسه ابتدا وارد حساب کاربری خود شوید.');
+                    ->with(
+                        'error',
+                        'برای مشاهده این جلسه ابتدا وارد حساب کاربری خود شوید.'
+                    );
             }
 
-            // سپس ثبت‌نام (یا مدیر بودن)
+            // سپس بررسی ثبت‌نام در همین دوره
             if (! $canAccess) {
                 return redirect()
                     ->route('courses.show', $course->slug)
-                    ->with('error', 'برای مشاهده این جلسه باید در دوره ثبت‌نام کنید.');
+                    ->with(
+                        'error',
+                        'برای مشاهده این جلسه باید در دوره ثبت‌نام کنید.'
+                    );
             }
 
             return view('courses.session', compact('course', 'session'));
 
         } catch (HttpExceptionInterface $exception) {
             throw $exception;
+
+        } catch (ModelNotFoundException $exception) {
+            abort(404);
 
         } catch (Exception $exception) {
             Log::error('Show session error: ' . $exception->getMessage(), [
@@ -167,7 +186,10 @@ class EnrollmentController extends Controller
 
             return redirect()
                 ->route('courses.index')
-                ->with('error', 'جلسه موردنظر پیدا نشد یا خطایی در بارگذاری آن رخ داد.');
+                ->with(
+                    'error',
+                    'جلسه موردنظر پیدا نشد یا خطایی در بارگذاری آن رخ داد.'
+                );
         }
     }
 }

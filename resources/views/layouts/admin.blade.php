@@ -130,76 +130,81 @@
         </a>
     </div>
 
+
     {{-- Navigation --}}
+    @php
+        $isSuperAdmin = auth('admin')->user()->isSuperAdmin();
+        $isContentAdmin = auth('admin')->user()->isAdmin();
+    @endphp
+
     <nav class="flex-1 space-y-1 overflow-y-auto p-3">
 
-        <a href="{{ route('admin.dashboard') }}"
-           class="flex items-center gap-3 rounded-lg px-4 py-3 transition hover:bg-indigo-800 {{ request()->routeIs('admin.dashboard') ? 'bg-indigo-700' : '' }}">
-
-            <i class="fas fa-home w-5"></i>
-            <span>داشبورد</span>
-
-        </a>
-
-        @if(Route::has('admin.categories.index'))
-            <a href="{{ route('admin.categories.index') }}"
-               class="flex items-center gap-3 rounded-lg px-4 py-3 transition hover:bg-indigo-800 {{ request()->routeIs('admin.categories.*') ? 'bg-indigo-700' : '' }}">
-
-                <i class="fas fa-layer-group w-5"></i>
-                <span>دسته‌بندی‌ها</span>
-
+        {{-- داشبورد: فقط مدیرکل --}}
+        @if($isSuperAdmin)
+            <a href="{{ route('admin.dashboard') }}"
+               class="flex items-center gap-3 rounded-lg px-4 py-3 transition hover:bg-indigo-800 {{ request()->routeIs('admin.dashboard') ? 'bg-indigo-700' : '' }}">
+                <i class="fas fa-home w-5"></i>
+                <span>داشبورد</span>
             </a>
         @endif
 
-        @if(Route::has('admin.courses.index'))
-            <a href="{{ route('admin.courses.index') }}"
-               class="flex items-center gap-3 rounded-lg px-4 py-3 transition hover:bg-indigo-800 {{ request()->routeIs('admin.courses.*') ? 'bg-indigo-700' : '' }}">
+        {{-- دسته‌بندی‌ها: مدیرکل و مدیر محتوا --}}
+        @if($isSuperAdmin || $isContentAdmin)
+            @if(Route::has('admin.categories.index'))
+                <a href="{{ route('admin.categories.index') }}"
+                   class="flex items-center gap-3 rounded-lg px-4 py-3 transition hover:bg-indigo-800 {{ request()->routeIs('admin.categories.*') ? 'bg-indigo-700' : '' }}">
+                    <i class="fas fa-layer-group w-5"></i>
+                    <span>دسته‌بندی‌ها</span>
+                </a>
+            @endif
 
-                <i class="fas fa-book w-5"></i>
-                <span>دوره‌ها</span>
-
-            </a>
+                {{-- دوره‌ها --}}
+                @if(Route::has('admin.courses.index'))
+                    <a href="{{ route('admin.courses.index') }}"
+                       class="flex items-center gap-3 rounded-lg px-4 py-3 transition hover:bg-indigo-800 {{ request()->routeIs('admin.courses.*') ? 'bg-indigo-700' : '' }}">
+                        <i class="fas fa-book w-5"></i>
+                        <span>دوره‌ها</span>
+                    </a>
+                @endif
         @endif
 
-        @if(Route::has('admin.users.index'))
-            <a href="{{ route('admin.users.index') }}"
-               class="flex items-center gap-3 rounded-lg px-4 py-3 transition hover:bg-indigo-800 {{ request()->routeIs('admin.users.*') ? 'bg-indigo-700' : '' }}">
+        {{-- کاربران و سفارش‌ها: فقط مدیرکل --}}
+        @if($isSuperAdmin)
 
-                <i class="fas fa-users w-5"></i>
-                <span>کاربران</span>
+            @if(Route::has('admin.users.index'))
+                <a href="{{ route('admin.users.index') }}"
+                   class="flex items-center gap-3 rounded-lg px-4 py-3 transition hover:bg-indigo-800 {{ request()->routeIs('admin.users.*') ? 'bg-indigo-700' : '' }}">
+                    <i class="fas fa-users w-5"></i>
+                    <span>کاربران</span>
+                </a>
+            @endif
 
-            </a>
-        @endif
+            @if(Route::has('admin.orders.index'))
+                <a href="{{ route('admin.orders.index') }}"
+                   class="flex items-center gap-3 rounded-lg px-4 py-3 transition hover:bg-indigo-800 {{ request()->routeIs('admin.orders.*') ? 'bg-indigo-700' : '' }}">
+                    <i class="fas fa-shopping-cart w-5"></i>
+                    <span>سفارش‌ها</span>
+                </a>
+            @endif
 
-        @if(Route::has('admin.orders.index'))
-            <a href="{{ route('admin.orders.index') }}"
-               class="flex items-center gap-3 rounded-lg px-4 py-3 transition hover:bg-indigo-800 {{ request()->routeIs('admin.orders.*') ? 'bg-indigo-700' : '' }}">
-
-                <i class="fas fa-shopping-cart w-5"></i>
-                <span>سفارش‌ها</span>
-
-            </a>
         @endif
 
         <hr class="my-2 border-indigo-800">
 
+        {{-- مشاهده سایت --}}
         <a href="{{ route('home') }}"
            class="flex items-center gap-3 rounded-lg px-4 py-3 transition hover:bg-indigo-800">
-
             <i class="fas fa-globe w-5"></i>
             <span>مشاهده سایت</span>
-
         </a>
 
-        <form method="POST" action="{{ route('logout') }}">
+        {{-- خروج --}}
+        <form method="POST" action="{{ route('admin.logout')}}">
             @csrf
-
             <button type="submit"
                     class="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-right transition hover:bg-red-700">
-
                 <i class="fas fa-sign-out-alt w-5"></i>
                 <span>خروج</span>
-
             </button>
         </form>
 
@@ -240,11 +245,11 @@
 
         <div class="flex shrink-0 items-center gap-2 sm:gap-4">
 
-            @auth
+            @auth('admin')
                 <span class="hidden items-center gap-1 text-sm text-gray-600 sm:flex">
                         <i class="fas fa-user-circle text-lg text-indigo-600"></i>
 
-                        {{ auth()->user()->name ?? 'مدیر' }}
+                       {{ auth('admin')->user()->first_name }}
                     </span>
             @endauth
 

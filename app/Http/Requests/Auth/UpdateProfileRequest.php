@@ -28,6 +28,7 @@ class UpdateProfileRequest extends FormRequest
             ],
             'current_password' => ['nullable', 'required_with:password', 'current_password'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -44,6 +45,9 @@ class UpdateProfileRequest extends FormRequest
             'current_password.current_password' => 'رمز فعلی نادرست است.',
             'password.min' => 'رمز عبور باید حداقل ۸ کاراکتر باشد.',
             'password.confirmed' => 'تکرار رمز عبور مطابقت ندارد.',
+            'profile_photo.image' => 'فایل انتخاب‌شده باید تصویر باشد.',
+            'profile_photo.mimes' => 'فرمت عکس باید JPG، JPEG، PNG یا WEBP باشد.',
+            'profile_photo.max' => 'حجم عکس نباید بیشتر از ۲ مگابایت باشد.',
 
         ];
     }
@@ -56,6 +60,7 @@ class UpdateProfileRequest extends FormRequest
             'mobile'     => 'شماره موبایل',
             'password'   => 'رمز عبور',
             'current_password' => 'رمز فعلی',
+            'profile_photo' => 'عکس پروفایل',
         ];
     }
 }

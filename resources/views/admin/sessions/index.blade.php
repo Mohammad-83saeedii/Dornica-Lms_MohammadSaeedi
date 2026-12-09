@@ -3,6 +3,13 @@
 @section('title', 'جلسات دوره')
 
 @section('content')
+    @php
+        // پیام تأیید حذف جلسه؛ اگر دوره ثبت‌نام دارد، هشدار می‌دهد
+        $deleteMessage = $enrollmentsCount > 0
+            ? 'این دوره ' . $enrollmentsCount . ' ثبت‌نام دارد و حذف این جلسه برای آن‌ها هم اعمال می‌شود. ادامه می‌دهید؟'
+            : 'این جلسه حذف شود؟';
+    @endphp
+
     <div class="space-y-6">
         <div class="flex items-center justify-between gap-4">
             <div>
@@ -46,9 +53,15 @@
                             @endif
                         </td>
                         <td class="p-4 flex gap-3">
+                            <a href="{{ route('courses.session', [$course->slug, $session->id]) }}"
+                               target="_blank"
+                               rel="noopener"
+                               class="text-emerald-600">مشاهده</a>
+
                             <a href="{{ route('admin.courses.sessions.edit', [$course, $session]) }}" class="text-indigo-600">ویرایش</a>
+
                             <form method="POST" action="{{ route('admin.courses.sessions.destroy', [$course, $session]) }}"
-                                  onsubmit="return confirm('این جلسه حذف شود؟')">
+                                  onsubmit="return confirm({{ Js::from($deleteMessage) }})">
                                 @csrf
                                 @method('DELETE')
                                 <button class="text-red-600">حذف</button>

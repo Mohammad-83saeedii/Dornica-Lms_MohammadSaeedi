@@ -13,6 +13,11 @@
                 </div>
                 <div class="p-4">
                     <h3 class="font-bold mb-2">{{ $course->title }}</h3>
+                    @if($course->status === \App\Enums\CourseStatus::DRAFT)
+                        <span class="inline-block text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded mb-2">
+                             پیش‌نویس — دسترسی ثبت‌نام‌شده
+                         </span>
+                    @endif
                     <p class="text-sm text-gray-500 mb-3">
                         مدرس: {{ $course->teacher->first_name }} {{ $course->teacher->last_name }}
                     </p>

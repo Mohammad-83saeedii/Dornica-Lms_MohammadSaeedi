@@ -16,7 +16,7 @@ class DashboardController extends Controller
     public function index()
     {
         // مدیر محتوا داشبورد آماری ندارد؛ به مدیریت دوره‌ها هدایت می‌شود
-        if (! auth()->user()->isSuperAdmin()) {
+        if (! auth('admin')->user()->isSuperAdmin()) {
             return redirect()->route('admin.courses.index');
         }
 

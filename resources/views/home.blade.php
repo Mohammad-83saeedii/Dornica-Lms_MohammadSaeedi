@@ -831,6 +831,225 @@
             }
         }
 
+        /* Modern Academy Statistics */
+
+        .academy-stats-section {
+            padding: 75px 0;
+            background: linear-gradient(135deg, #f8faff, #eef4ff);
+            overflow: hidden;
+        }
+
+        .academy-stats-header {
+            margin-bottom: 45px;
+        }
+
+        .academy-stats-header span {
+            display: inline-block;
+            color: #2563eb;
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .academy-stats-header h2 {
+            color: #172554;
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .academy-stats-header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .academy-stats-track {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 25px;
+            direction: rtl;
+            animation: statsMovement 7s ease-in-out infinite;
+        }
+
+        .academy-stat-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 175px;
+            padding: 15px 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .academy-stat-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .academy-stat-icon {
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #dbeafe;
+            color: #2563eb;
+            font-size: 21px;
+        }
+
+        .academy-stat-item h3 {
+            color: #172554;
+            font-size: 27px;
+            font-weight: 900;
+            margin: 0 0 5px;
+        }
+
+        .academy-stat-item p {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .academy-stat-divider {
+            width: 1px;
+            height: 45px;
+            background: #cbd5e1;
+            flex-shrink: 0;
+        }
+
+        /* حرکت آرام، مکث و تکرار */
+        @keyframes statsMovement {
+            0%, 15% {
+                transform: translateX(0);
+            }
+
+            35% {
+                transform: translateX(-12px);
+            }
+
+            55% {
+                transform: translateX(-12px);
+            }
+
+            75% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .academy-stats-track {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+                animation: none;
+            }
+
+            .academy-stat-divider {
+                display: none;
+            }
+
+            .academy-stat-item {
+                min-width: 0;
+                gap: 10px;
+            }
+
+            .academy-stat-icon {
+                width: 43px;
+                height: 43px;
+                font-size: 18px;
+            }
+
+            .academy-stat-item h3 {
+                font-size: 23px;
+            }
+
+            .academy-stats-header h2 {
+                font-size: 23px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .academy-stats-track {
+                animation: none;
+            }
+        }
+
+        .academy-stats-section {
+            padding: 75px 0;
+            background: linear-gradient(120deg, #f8fbff, #edf4ff, #f8faff);
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        /* لایه‌های موج پس‌زمینه */
+        .academy-stats-section::before,
+        .academy-stats-section::after {
+            content: "";
+            position: absolute;
+            width: 150%;
+            height: 280px;
+            left: -25%;
+            border-radius: 45%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .academy-stats-section::before {
+            top: -155px;
+            background: rgba(96, 165, 250, 0.10);
+            transform: rotate(-5deg);
+            animation: academyWaveOne 12s ease-in-out infinite alternate;
+        }
+
+        .academy-stats-section::after {
+            bottom: -190px;
+            background: rgba(147, 197, 253, 0.13);
+            transform: rotate(5deg);
+            animation: academyWaveTwo 15s ease-in-out infinite alternate;
+        }
+
+        /* موج‌های نرم و کم‌رنگ */
+        @keyframes academyWaveOne {
+            0% {
+                transform: translateX(-35px) rotate(-5deg);
+            }
+            100% {
+                transform: translateX(35px) rotate(3deg);
+            }
+        }
+
+        @keyframes academyWaveTwo {
+            0% {
+                transform: translateX(30px) rotate(5deg);
+            }
+            100% {
+                transform: translateX(-30px) rotate(-4deg);
+            }
+        }
+
+        /* محتوای اصلی بالای موج‌ها */
+        .academy-stats-section .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .academy-stats-section::before,
+            .academy-stats-section::after {
+                animation: none;
+            }
+        }
+
+
+
     </style>
 
 
@@ -1379,9 +1598,7 @@
         </section>
 
 
-        {{-- =========================
-             CALL TO ACTION
-        ========================= --}}
+
 
         <section class="home-section reveal">
 
@@ -1414,6 +1631,68 @@
 
             </div>
 
+        </section>
+
+        {{-- آمار آکادمی درنیکا --}}
+        <section class="academy-stats-section">
+            <div class="container">
+
+                <div class="academy-stats-header text-center">
+                    <span>آکادمی درنیکا در یک نگاه</span>
+                    <h2>یادگیری، رشد و پیشرفت</h2>
+                    <p>مسیر موفقیت با یادگیری آغاز می‌شود.</p>
+                </div>
+
+                <div class="academy-stats-track">
+
+                    <div class="academy-stat-item">
+                        <div class="academy-stat-icon">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <div>
+                            <h3>{{ number_format($academyStats['courses']) }}+</h3>
+                            <p>دوره آموزشی</p>
+                        </div>
+                    </div>
+
+                    <div class="academy-stat-divider"></div>
+
+                    <div class="academy-stat-item">
+                        <div class="academy-stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div>
+                            <h3>{{ number_format($academyStats['students']) }}+</h3>
+                            <p>دانشجوی فعال</p>
+                        </div>
+                    </div>
+
+                    <div class="academy-stat-divider"></div>
+
+                    <div class="academy-stat-item">
+                        <div class="academy-stat-icon">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div>
+                            <h3>{{ number_format($academyStats['sessions']) }}+</h3>
+                            <p>جلسه آموزشی</p>
+                        </div>
+                    </div>
+
+                    <div class="academy-stat-divider"></div>
+
+                    <div class="academy-stat-item">
+                        <div class="academy-stat-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <div>
+                            <h3>{{ number_format($academyStats['categories']) }}+</h3>
+                            <p>دسته‌بندی آموزشی</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
         </section>
 
     </div>

@@ -18,11 +18,21 @@
                 <span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded">
                     {{ $course->category?->title }}
                 </span>
+
                 <h1 class="text-2xl font-bold mt-2 mb-3">{{ $course->title }}</h1>
+
+                @if($course->status === \App\Enums\CourseStatus::DRAFT)
+                    <span class="inline-block text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded mb-3">
+                        دوره پیش‌نویس (فقط برای ثبت‌نام‌شده‌ها و مدیران)
+                    </span>
+                @endif
+
                 <p class="text-gray-700 mb-4">{{ $course->short_description }}</p>
+
                 <p class="text-gray-500 text-sm">
                     مدرس: {{ $course->teacher ? $course->teacher->first_name . ' ' . $course->teacher->last_name : '—' }}
                 </p>
+
                 <p class="text-gray-500 text-sm">تعداد جلسات: {{ $course->sessions->count() }}</p>
             </div>
 
@@ -31,6 +41,11 @@
                     <div class="bg-green-50 border border-green-300 rounded p-4 text-center">
                         <p class="text-green-700 font-bold mb-2">✅ شما در این دوره ثبت‌نام کرده‌اید</p>
                         <a href="{{ route('my-courses.index') }}" class="text-sm text-indigo-600">رفتن به دوره‌های من</a>
+                    </div>
+                @elseif($canAccess)
+                    {{-- مدیر: دسترسی کامل به جلسات دارد و ثبت‌نام برایش لازم نیست --}}
+                    <div class="bg-indigo-50 border border-indigo-200 rounded p-4 text-center">
+                        <p class="text-indigo-700 text-sm">شما به‌عنوان مدیر به همه‌ی جلسات این دوره دسترسی دارید.</p>
                     </div>
                 @else
                     <form method="POST" action="{{ route('courses.enroll', $course->slug) }}">
@@ -57,6 +72,8 @@
         <ul class="space-y-2">
             @forelse($course->sessions as $session)
                 <li class="border rounded p-3 flex items-center justify-between">
+
+                    {{-- عنوان جلسه --}}
                     <div>
                         <p class="font-medium">{{ $session->session_order }}. {{ $session->title }}</p>
                         @if($session->is_free_preview)
@@ -64,19 +81,20 @@
                         @endif
                     </div>
 
-                    <div>
-                        @if($canAccess)
+                    {{-- تماشا یا قفل --}}
+                    <div class="w-16 text-center">
+                        @if($canAccess || $session->is_free_preview)
                             <a href="{{ route('courses.session', [$course->slug, $session->id]) }}"
-                               class="text-indigo-600 text-sm">تماشا</a>
-                        @elseif($session->is_free_preview)
-                            <a href="{{ route('courses.session', [$course->slug, $session->id]) }}"
-                               class="text-green-600 text-sm hover:text-green-700">
-                                تماشای پیش‌نمایش
+                               class="text-indigo-600 text-sm">
+                                تماشا
                             </a>
                         @else
-                            <span class="text-gray-400 text-sm">قفل</span>
+                            <span class="text-gray-400" title="برای تماشای این جلسه ثبت‌نام کنید">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
                         @endif
                     </div>
+
                 </li>
             @empty
                 <p class="text-gray-500">جلسه‌ای ثبت نشده است.</p>

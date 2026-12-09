@@ -12,27 +12,9 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        $superAdmin = Role::where('name', RoleName::SUPER_ADMIN->value)->firstOrFail();
-        $admin = Role::where('name', RoleName::ADMIN->value)->firstOrFail();
         $user = Role::where('name', RoleName::USER->value)->firstOrFail();
 
         $users = [
-            [
-                'role_id' => $superAdmin->id,
-                'first_name' => 'مدیر کل',
-                'last_name' => 'سیستم',
-                'email' => 'superadmin@dornica.test',
-                'mobile' => '09120000001',
-                'is_teacher' => false,
-            ],
-            [
-                'role_id' => $admin->id,
-                'first_name' => 'مدیر',
-                'last_name' => 'سایت',
-                'email' => 'admin@dornica.test',
-                'mobile' => '09120000002',
-                'is_teacher' => false,
-            ],
             [
                 'role_id' => $user->id,
                 'first_name' => 'علی',

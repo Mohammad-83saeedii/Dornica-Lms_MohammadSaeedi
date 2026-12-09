@@ -5,30 +5,7 @@
 
 @section('content')
 
-    @php
-        $usersCount = \App\Models\User::count();
-        $coursesCount = \App\Models\Course::count();
-        $categoriesCount = \App\Models\Category::count();
-        $ordersCount = \App\Models\Order::count();
 
-        $sessionsCount = \App\Models\CourseSession::count();
-        $enrollmentsCount = \App\Models\Enrollment::count();
-
-        $mentorsCount = \App\Models\User::whereHas('role', function ($q) {
-            $q->where('name', 'mentor');
-        })->count();
-
-        $studentsCount = \App\Models\User::whereHas('role', function ($q) {
-            $q->where('name', 'student');
-        })->count();
-
-        $totalRevenue = \App\Models\Order::sum('amount');
-
-        $latestOrders = \App\Models\Order::with(['user', 'course'])
-            ->latest()
-            ->take(6)
-            ->get();
-    @endphp
 
     <div class="space-y-6 pb-8" dir="rtl">
 

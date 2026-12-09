@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\RoleName;
+use App\Models\Category;
 use App\Models\Course;
+use App\Models\CourseSession;
+use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\Log;
 
@@ -21,8 +25,6 @@ class HomeController extends Controller
                 ->get();
 
             // محبوب‌ترین دوره‌ها
-            // در صورت برابر بودن تعداد ثبت‌نام،
-            // دوره جدیدتر اولویت دارد.
             $popularCourses = Course::published()
                 ->with(['category', 'teacher'])
                 ->withCount('enrollments')
@@ -32,9 +34,27 @@ class HomeController extends Controller
                 ->take(6)
                 ->get();
 
+            // آمار آکادمی
+            $academyStats = [
+                'courses' => Course::published()->count(),
+
+                'students' => User::whereHas('role', function ($query) {
+                    $query->where('name', RoleName::USER->value);
+                })
+                    ->where('is_teacher', false)
+                    ->count(),
+
+                'sessions' => CourseSession::whereHas('course', function ($query) {
+                    $query->published();
+                })->count(),
+
+                'categories' => Category::count(),
+            ];
+
             return view('home', compact(
                 'latestCourses',
-                'popularCourses'
+                'popularCourses',
+                'academyStats'
             ));
 
         } catch (Exception $exception) {
@@ -44,6 +64,12 @@ class HomeController extends Controller
             return view('home', [
                 'latestCourses' => collect(),
                 'popularCourses' => collect(),
+                'academyStats' => [
+                    'courses' => 0,
+                    'students' => 0,
+                    'sessions' => 0,
+                    'categories' => 0,
+                ],
             ])->with('error', 'خطایی در بارگذاری صفحه اصلی رخ داد.');
         }
     }

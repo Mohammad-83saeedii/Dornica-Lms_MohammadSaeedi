@@ -155,25 +155,7 @@
 
             @forelse($orders->take(5) as $order)
 
-                @php
-                    $statusLabels = [
-                        'paid' => 'پرداخت‌شده',
-                        'pending' => 'در انتظار پرداخت',
-                        'failed' => 'ناموفق',
-                        'cancelled' => 'لغوشده',
-                        'completed' => 'تکمیل‌شده',
-                    ];
 
-                    $statusClasses = [
-                        'paid' => 'success',
-                        'pending' => 'warning',
-                        'failed' => 'danger',
-                        'cancelled' => 'muted',
-                        'completed' => 'success',
-                    ];
-
-                    $status = $order->status ?? 'pending';
-                @endphp
 
                 <div class="list-item">
                     <div class="item-info">
@@ -192,9 +174,9 @@
                         </div>
                     </div>
 
-                    <span class="item-status {{ $statusClasses[$status] ?? 'muted' }}">
-                    {{ $statusLabels[$status] ?? $status }}
-                </span>
+                    <span class="item-status {{ $order->status_class}}">
+                    {{ $statusLabels[$order->status] ?? $order->status }}
+                    </span>
                 </div>
 
             @empty

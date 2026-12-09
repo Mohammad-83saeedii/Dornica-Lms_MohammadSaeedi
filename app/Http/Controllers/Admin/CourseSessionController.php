@@ -16,7 +16,10 @@ class CourseSessionController extends Controller
     {
         $sessions = $course->sessions()->get(); // رابطه از قبل بر اساس session_order مرتب است
 
-        return view('admin.sessions.index', compact('course', 'sessions'));
+        // برای هشدار هنگام حذف جلسه
+        $enrollmentsCount = $course->enrollments()->count();
+
+        return view('admin.sessions.index', compact('course', 'sessions', 'enrollmentsCount'));
     }
 
     public function create(Course $course)
@@ -78,7 +81,7 @@ class CourseSessionController extends Controller
     public function destroy(Course $course, CourseSession $session): RedirectResponse
     {
         try {
-            // حذف قطعی: ایندکس یکتای (course_id, session_order) ردیف‌های Soft Delete را هم می‌شمارد
+            // حذف قطعی: ایندکس یکتای (course_id, session_order) ردیف‌های حذف‌شده را هم می‌شمارد
             // و جلسه به جدول دیگری وابسته نیست.
             $session->forceDelete();
 

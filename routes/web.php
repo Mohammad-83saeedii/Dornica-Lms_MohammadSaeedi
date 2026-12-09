@@ -1,19 +1,21 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CourseController as AdminCourseController;
+use App\Http\Controllers\Admin\CourseSessionController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
-use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\User\DashboardController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\CourseSessionController;
-use App\Http\Controllers\Admin\UserController as AdminUserController;
-use App\Http\Controllers\Admin\OrderController as AdminOrderController;
-use App\Http\Controllers\Admin\AdminAuthController;
+
 // ---------- عمومی ----------
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -30,8 +32,6 @@ Route::prefix('courses')->name('courses.')->group(function () {
     )->name('session');
 });
 
-
-// ---------- مهمان ----------
 
 // ---------- مهمان ----------
 Route::middleware('guest')->group(function () {
@@ -53,8 +53,9 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:5,1');
 });
 
+
 // ---------- ورود مدیران (جدا از ورود کاربران) ----------
-Route::prefix('admin')->name('admin.')->middleware('guest')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware('guest:admin')->group(function () {
 
     Route::get('login', [AdminAuthController::class, 'showLogin'])
         ->name('login');
@@ -63,6 +64,7 @@ Route::prefix('admin')->name('admin.')->middleware('guest')->group(function () {
         ->middleware('throttle:5,1')
         ->name('login.submit');
 });
+
 
 // ---------- کاربران واردشده ----------
 Route::middleware('auth')->group(function () {
@@ -108,64 +110,47 @@ Route::middleware('auth')->group(function () {
                 ->name('index');
         });
     });
+}); // ← پایان گروه auth (کاربران)؛ پنل مدیریت باید بیرون از آن باشد
 
 
-    // ---------- پنل مدیریت مدیرکل و مدیر محتوا ----------
-    Route::middleware('role:super_admin,admin')
-        ->prefix('admin')
-        ->name('admin.')
-        ->group(function () {
+// ---------- پنل مدیریت (guard مستقل مدیران) ----------
+Route::prefix('admin')->name('admin.')->middleware('auth:admin')->group(function () {
 
-            // مدیریت جلسات هر دوره
-            Route::resource('courses.sessions', CourseSessionController::class)
-                ->except('show')
-                ->scoped();
+    Route::post('logout', [AdminAuthController::class, 'logout'])
+        ->name('logout');
 
-            // داشبورد مدیریت
-            Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])
-                ->name('dashboard');
+    // مدیرکل و مدیر محتوا
+    Route::middleware('admin.role:super_admin,admin')->group(function () {
 
-            // مدیریت دوره‌ها
-            Route::prefix('courses')->name('courses.')->group(function () {
+        // داشبورد مدیریت
+        Route::get('/', [AdminDashboardController::class, 'index'])
+            ->name('dashboard');
 
-                Route::get('/', [AdminCourseController::class, 'index'])
-                    ->name('index');
+        // مدیریت جلسات هر دوره
+        Route::resource('courses.sessions', CourseSessionController::class)
+            ->except('show')
+            ->scoped();
 
-                Route::get('/create', [AdminCourseController::class, 'create'])
-                    ->name('create');
-
-                Route::post('/', [AdminCourseController::class, 'store'])
-                    ->name('store');
-
-                Route::get('/{course}/edit', [AdminCourseController::class, 'edit'])
-                    ->name('edit');
-
-                Route::put('/{course}', [AdminCourseController::class, 'update'])
-                    ->name('update');
-
-                Route::delete('/{course}', [AdminCourseController::class, 'destroy'])
-                    ->name('destroy');
-            });
-
-            // مسیرهای مدیریت دسته‌بندی‌ها و جلسات را بعداً اضافه می‌کنیم.
-            // مدیریت دسته‌بندی‌ها
-            Route::resource('categories', CategoryController::class)
-                ->except('show');
+        // مدیریت دوره‌ها
+        Route::prefix('courses')->name('courses.')->group(function () {
+            Route::get('/', [AdminCourseController::class, 'index'])->name('index');
+            Route::get('/create', [AdminCourseController::class, 'create'])->name('create');
+            Route::post('/', [AdminCourseController::class, 'store'])->name('store');
+            Route::get('/{course}/edit', [AdminCourseController::class, 'edit'])->name('edit');
+            Route::put('/{course}', [AdminCourseController::class, 'update'])->name('update');
+            Route::delete('/{course}', [AdminCourseController::class, 'destroy'])->name('destroy');
         });
 
+        // مدیریت دسته‌بندی‌ها
+        Route::resource('categories', CategoryController::class)
+            ->except('show');
+    });
 
-    // ---------- بخش اختصاصی مدیرکل ----------
-    Route::middleware('role:super_admin')
-        ->prefix('admin')
-        ->name('admin.')
-        ->group(function () {
-            Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
-            Route::get('users/{user}', [AdminUserController::class, 'show'])->name('users.show');
-            Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
-            Route::get('orders/export', [AdminOrderController::class, 'export'])->name('orders.export');
-            // مدیریت کاربران
-            // مدیریت سفارش‌های همه کاربران
-            // تنظیمات مدیریتی
-        });
-
+    // فقط مدیرکل
+    Route::middleware('admin.role:super_admin')->group(function () {
+        Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::get('users/{user}', [AdminUserController::class, 'show'])->name('users.show');
+        Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::get('orders/export', [AdminOrderController::class, 'export'])->name('orders.export');
+    });
 });

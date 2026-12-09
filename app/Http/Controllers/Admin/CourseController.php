@@ -23,7 +23,6 @@ class CourseController extends Controller
     public function index(Request $request)
     {
         try {
-            $user = auth()->user();
 
             $search = $request->input('q');
             $sort = $request->input('sort', 'latest');
@@ -44,7 +43,7 @@ class CourseController extends Controller
                 default => $query->latest(),
             };
 
-            $courses = $query->paginate(10)->withQueryString();
+            $courses = $query->paginate(3)->withQueryString();
 
             $categories = Category::all();
 
@@ -103,7 +102,7 @@ class CourseController extends Controller
             $course = new Course($data);
 
             // ثبت خودکار سازنده دوره
-            $course->created_by = auth()->id();
+            $course->created_by = auth('admin')->id();
             $course->image = $image;
 
             $course->save();

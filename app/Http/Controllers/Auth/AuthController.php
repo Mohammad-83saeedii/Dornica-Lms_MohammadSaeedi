@@ -83,6 +83,7 @@ class AuthController extends Controller
 
             $request->session()->regenerate();
 
+
             $user = Auth::user();
 
 
@@ -115,8 +116,8 @@ class AuthController extends Controller
             $wasAdmin = Auth::user()?->isAdminOrSuperAdmin() ?? false;
 
             Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+
+
 
             return $wasAdmin
                 ? redirect()->route('admin.login')->with('success', 'با موفقیت خارج شدید.')

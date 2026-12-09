@@ -8,6 +8,8 @@ use App\Http\Requests\Auth\UpdateProfileRequest;
 use Exception;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProfileController extends Controller
 {
@@ -17,6 +19,7 @@ class ProfileController extends Controller
             'user' => auth()->user(),
         ]);
     }
+
 
     public function update(UpdateProfileRequest $request)
     {
@@ -33,6 +36,19 @@ class ProfileController extends Controller
 
             if (!empty($validated['password'])) {
                 $data['password'] = Hash::make($validated['password']);
+            }
+
+            if ($request->hasFile('profile_photo')) {
+                $photo = $request->file('profile_photo');
+
+                $fileName = Str::uuid() . '.' . $photo->extension();
+                $path = $photo->storeAs('profile-photos', $fileName, 'public');
+
+                if ($user->profile_photo) {
+                    Storage::disk('public')->delete($user->profile_photo);
+                }
+
+                $data['profile_photo'] = $path;
             }
 
             $user->update($data);
@@ -55,4 +71,5 @@ class ProfileController extends Controller
                 ]));
         }
     }
+
 }
